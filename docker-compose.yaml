@@ -1,0 +1,39 @@
+services:
+  nginx-lb:
+    image: nginx:alpine
+    container_name: nginx-loadbalancer
+    ports:
+      - 8000:80
+    volumes:
+      - ./nginx-lb/nginx.conf:/etc/nginx/nginx.conf
+    networks:
+      - internal
+      - external
+    depends_on:
+      - app1
+      - app2
+    restart: always
+  app1:
+    restart: always
+    image: nginx:alpine
+    container_name: gym-container-1
+    volumes:
+      - ./Gym:/usr/share/nginx/html:ro
+    networks:
+      - internal
+
+  app2:
+    restart: always
+    image: nginx:alpine
+    container_name: gym-container-2
+    volumes:
+      - ./Gym-2:/usr/share/nginx/html:ro
+    networks:
+      - internal
+
+networks:
+  internal:
+    driver: bridge
+    internal: true
+  external:
+    driver: bridge
